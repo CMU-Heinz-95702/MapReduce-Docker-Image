@@ -15,21 +15,28 @@ env:
 
 jobs:
   validate-and-smoke-test:
-    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            platform: linux/amd64
+          - runner: ubuntu-24.04-arm
+            platform: linux/arm64
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
       - name: Validate repository contracts
         run: python tests/validate_repository.py
-      - name: Build amd64 test image
+      - name: Build test image
         uses: docker/build-push-action@v6
         with:
           context: .
           file: docker/Dockerfile
-          platforms: linux/amd64
+          platforms: ${{ matrix.platform }}
           load: true
           tags: ${{ env.TEST_IMAGE }}
-      - name: Smoke-test Hadoop health
+      - name: Smoke-test Hadoop and Python Streaming
         run: tests/smoke_image.sh "$TEST_IMAGE"
 
   publish:

@@ -8,6 +8,7 @@ RUN apt-get update \
         jq \
         nano \
         procps \
+        python3 \
         zip \
     && rm -rf /var/lib/apt/lists/* \
     && usermod --login student --home /home/student hadoop \
