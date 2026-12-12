@@ -9,11 +9,16 @@ RUN apt-get update \
         nano \
         procps \
         python3 \
+        python3-venv \
         zip \
     && rm -rf /var/lib/apt/lists/* \
     && usermod --login student --home /home/student hadoop \
     && mkdir -p /data/hadoop /home/student /opt/course /var/log/hadoop /var/run/hadoop \
     && chown -R student:users /data/hadoop /home/student /opt/course /var/log/hadoop /var/run/hadoop
+
+RUN python3 -m venv /opt/pyspark \
+    && /opt/pyspark/bin/pip --isolated install --no-cache-dir \
+        pyspark==4.3.0 py4j==0.10.9.9
 
 COPY --chown=student:users docker/hadoop-conf/ /opt/hadoop/etc/hadoop/
 COPY --chown=root:root docker/scripts/ /usr/local/bin/
@@ -23,6 +28,7 @@ RUN chmod 0755 \
         /usr/local/bin/hadoop-healthcheck \
         /usr/local/bin/lab-status \
         /usr/local/bin/lab-submit \
+        /usr/local/bin/pyspark-python \
         /usr/local/bin/verify-datasets \
     && ln -sfn \
         /opt/hadoop/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.5.0.jar \

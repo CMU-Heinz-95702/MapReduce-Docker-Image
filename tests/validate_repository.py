@@ -17,6 +17,7 @@ required = [
     "docker/hadoop-conf/yarn-site.xml",
     ".github/workflows/image.yml",
     "tests/smoke_image.sh",
+    "docker/scripts/pyspark-python",
 ]
 
 for relative in required:

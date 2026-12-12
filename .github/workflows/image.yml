@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 env:
   TEST_IMAGE: lab9-hadoop:ci
@@ -24,31 +23,34 @@ jobs:
             platform: linux/arm64
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
+      - uses: actions/checkout@v7.0.1
+      - uses: docker/setup-buildx-action@v4.4.1
       - name: Validate repository contracts
         run: python tests/validate_repository.py
       - name: Build test image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7.4.0
         with:
           context: .
           file: docker/Dockerfile
           platforms: ${{ matrix.platform }}
           load: true
           tags: ${{ env.TEST_IMAGE }}
-      - name: Smoke-test Hadoop and Python Streaming
+      - name: Smoke-test Hadoop Streaming and PySpark
         run: tests/smoke_image.sh "$TEST_IMAGE"
 
   publish:
     if: startsWith(github.ref, 'refs/tags/image-v')
     needs: validate-and-smoke-test
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
+      - uses: actions/checkout@v7.0.1
+      - uses: docker/setup-qemu-action@v4.4.0
+      - uses: docker/setup-buildx-action@v4.4.1
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -62,7 +64,7 @@ jobs:
           echo "name=ghcr.io/$repository" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Build and publish multi-architecture image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7.4.0
         with:
           context: .
           file: docker/Dockerfile

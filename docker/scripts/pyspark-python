@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Keep relative paths in Spark exercises on the container's local filesystem.
+exec env -u HADOOP_CONF_DIR -u YARN_CONF_DIR -u CLASSPATH /opt/pyspark/bin/python "$@"
