@@ -4,10 +4,13 @@ set -Eeuo pipefail
 readonly workspace=/home/student/Project5
 readonly destination="$workspace/submission.zip"
 stage=$(mktemp -d)
-archive=$(mktemp --suffix=.zip)
+# zip rejects an existing empty file as a corrupt archive, so build the
+# archive at a path that does not exist yet.
+archive_dir=$(mktemp -d)
+archive="$archive_dir/submission.zip"
 
 cleanup() {
-  rm -rf "$stage" "$archive"
+  rm -rf "$stage" "$archive_dir"
 }
 trap cleanup EXIT
 

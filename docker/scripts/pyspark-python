@@ -2,4 +2,9 @@
 set -euo pipefail
 
 # Keep relative paths in Spark exercises on the container's local filesystem.
-exec env -u HADOOP_CONF_DIR -u YARN_CONF_DIR -u CLASSPATH /opt/pyspark/bin/python "$@"
+# Point Spark's Python workers at the venv that has pyspark installed; the
+# default "python3" is the system interpreter, which does not.
+exec env -u HADOOP_CONF_DIR -u YARN_CONF_DIR -u CLASSPATH \
+  PYSPARK_PYTHON=/opt/pyspark/bin/python \
+  PYSPARK_DRIVER_PYTHON=/opt/pyspark/bin/python \
+  /opt/pyspark/bin/python "$@"
