@@ -22,9 +22,12 @@ if (( status != 0 )); then
   exit "$status"
 fi
 
-if grep -Eq '^[[:xdigit:]]{64}[[:space:]]+' "$checksum_file"; then
+if [[ -f "$checksum_file" ]] && grep -Eq '^[[:xdigit:]]{64}[[:space:]]+' "$checksum_file"; then
   echo "Checking instructor dataset hashes..."
-  (cd "$dataset_dir" && sha256sum --check "$checksum_file")
+  if ! (cd "$dataset_dir" && sha256sum --check "$checksum_file"); then
+    echo "Dataset checksums do not match $checksum_file." >&2
+    exit 1
+  fi
 else
   echo "WARNING: datasets exist, but checksums.sha256 has not been populated." >&2
 fi
